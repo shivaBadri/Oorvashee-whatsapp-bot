@@ -24,7 +24,7 @@ app.use(express.json({ limit: '2mb' }));
 app.get('/', (req, res) => {
   res.status(200).json({
     status: 'success',
-    message: 'Oorvasi WhatsApp Bot API Running',
+    message: 'Oorvashee WhatsApp Bot API Running',
     website: WEBSITE_URL,
   });
 });
@@ -33,7 +33,6 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
-// Test product code in browser
 app.get('/test/:code', (req, res) => {
   const code = req.params.code;
   const product = findProductByCode(code);
@@ -52,7 +51,6 @@ app.get('/test/:code', (req, res) => {
   });
 });
 
-// Meta webhook verification
 app.get('/webhook', (req, res) => {
   const mode = req.query['hub.mode'];
   const token = req.query['hub.verify_token'];
@@ -66,7 +64,6 @@ app.get('/webhook', (req, res) => {
   return res.sendStatus(403);
 });
 
-// WhatsApp incoming messages
 app.post('/webhook', async (req, res) => {
   try {
     const body = req.body;
@@ -86,12 +83,39 @@ app.post('/webhook', async (req, res) => {
     console.log(`Incoming message from ${from}: ${text}`);
 
     const lowerText = text.toLowerCase();
-    const isGreeting = ['hi', 'hello', 'hey', 'menu', 'start'].includes(lowerText);
+    const isGreeting = ['hi', 'hii', 'hello', 'hey', 'menu', 'start'].includes(lowerText);
 
     if (isGreeting) {
       await sendTextMessage(
         from,
-        `Hi 👋 Welcome to Oorvasi Sarees.\n\nPlease send your Saree Code to get product details instantly.\n\nExample: ORV001\n\nWebsite: ${WEBSITE_URL}`
+`👋 Welcome to Oorvashee Saree House
+
+✨ Discover our exclusive collection of:
+
+👗 Silk Sarees
+👗 Cotton Sarees
+👗 Designer Sarees
+👗 Bridal Collections
+👗 Traditional Handloom Sarees
+
+📌 To get product details instantly, simply send the Saree Code.
+
+Example:
+ORV001
+
+You will receive:
+
+✅ Product Image
+✅ Product Name
+✅ Price Details
+✅ Direct Shopping Link
+
+🌐 Website:
+${WEBSITE_URL}
+
+💖 Thank you for choosing Oorvashee Saree House.
+
+🙏 Happy Shopping!`
       );
 
       return res.sendStatus(200);
@@ -102,13 +126,33 @@ app.post('/webhook', async (req, res) => {
     if (!product) {
       await sendTextMessage(
         from,
-        'Sorry, we could not find this saree code.\n\nPlease check the code and send again.\n\nExample: ORV001'
+`❌ Sorry, we could not find the saree code you entered.
+
+📌 Please verify the code and try again.
+
+Example:
+ORV001
+
+🌐 Browse our latest collection:
+${WEBSITE_URL}
+
+💖 Thank you for visiting Oorvashee Saree House.`
       );
 
       return res.sendStatus(200);
     }
 
-    const productCaption = `✨ Oorvasi Sarees ✨\n\nProduct Code: ${product.code}\nProduct Name: ${product.name}\nPrice: ₹${product.price}\n\n🛍 View Product & Order:\n${product.productLink}`;
+    const productCaption = `👗 ${product.name}
+
+📌 Product Code: ${product.code}
+💰 Price: ₹${product.price}
+
+🛍 Shop Now:
+${product.productLink}
+
+💖 Thank you for shopping with Oorvashee Saree House.
+
+🌐 ${WEBSITE_URL}`;
 
     if (product.imageUrl) {
       await sendImageMessage(from, product.imageUrl, productCaption);
@@ -124,5 +168,5 @@ app.post('/webhook', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Oorvasi WhatsApp Bot running on port ${PORT}`);
+  console.log(`Oorvashee WhatsApp Bot running on port ${PORT}`);
 });
